@@ -23,3 +23,12 @@
 > ![Buggy3.0](docs/Buggy3.0.PNG)
 >
 > **The tool just pushes garbage data which leads to the RPC not working as intended**
+
+##
+> [!IMPORTANT]
+>  Prerequisites: .NET SDK 10, Windows 10/11
+>  1. Clone repo using `git clone https://github.com/ricecen0/gtarpc.git`
+>  2. `cd gtarpc`
+>  3. `dotnet publish GtaRpc\GtaRpc.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist`
+>  4. Output files `appsettings.json` and `GtaRpc.exe` will be available in dist
+>     
