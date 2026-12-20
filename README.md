@@ -16,3 +16,9 @@
 > ![PARAMSFO](https://lh3.googleusercontent.com/d/1rn0pfQw_a6eiqrGEOQKHAJn2ZVNQ6kfm)
 >
 > **If you have the correct version just run the `GtaRpc.exe` file directly and it will work as intended**
+
+##
+> [!WARNING]
+> This is what happens when GTA:LCS 3.00 version is loaded and used with the RPC
+> ![Buggy3.0](https://lh3.googleusercontent.com/d/16vFxvgTNo-Z_XRwRr9cT8iVt_cz6iVwK)
+> **The tool just pushes garbage data which leads to the RPC not working as intended**
