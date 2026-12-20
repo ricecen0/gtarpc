@@ -28,7 +28,7 @@ public static class Program
     {
         // Console modes (--selftest/--test-discord/--find-vcs-title/--wait) need a terminal;
         // normal tray mode runs windowless.
-        if (args.Any(a => a is "--selftest" or "--test-discord" or "--find-vcs-title" or "--wait"))
+        if (args.Any(a => a is "--selftest" or "--test-discord" or "--find-vcs-title" or "--find-lcs-titles" or "--wait"))
             EnsureConsole();
 
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; StopRequested.Set(); };
@@ -103,6 +103,8 @@ public static class Program
         using var reader = new PpssppMemoryReader();
         if (args.Contains("--find-vcs-title"))
             return VcsTitleFinder.Run(reader, config, loadedPath ?? Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
+        if (args.Contains("--find-lcs-titles"))
+            return LcsTitleFinder.Run(reader, config, loadedPath ?? Path.Combine(AppContext.BaseDirectory, "appsettings.json"));
 
         // Normal mode: tray host on this STA thread; RPC loop on a background thread.
         ApplicationConfiguration.Initialize();

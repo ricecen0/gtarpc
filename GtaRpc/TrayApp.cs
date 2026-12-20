@@ -130,6 +130,14 @@ internal sealed class TrayApp : ApplicationContext
                     return Icon.FromHandle(resized.GetHicon());
                 }
             }
+
+            // Exe-only fallback: use the icon embedded in GtaRpc.exe itself (ApplicationIcon).
+            var exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
+            if (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
+            {
+                var embedded = Icon.ExtractAssociatedIcon(exePath);
+                if (embedded is not null) return embedded;
+            }
         }
         catch { /* fall through to the default icon */ }
         return SystemIcons.Application;

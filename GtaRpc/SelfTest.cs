@@ -64,6 +64,8 @@ public static class SelfTest
             ("UTF-16LE title buffer decodes full name, not just first char", Utf16TitleBuffer),
             ("ScriptSpace finder resolves $ONMISSION when absolute address misses", ScriptSpaceFinderResolves),
             ("VCS title via CHud hud-offset (UTF-16LE)", VcsHudOffsetTitle),
+            ("VCS title via built-in default hud offset 0x41A (no config)", VcsDefaultHudOffset),
+            ("Loading freeze failsafe after 10s (wrong-version garbage flag)", LoadingFreezeFailsafe),
             ("Finder extracts newly-appeared UTF-16 strings vs baseline", FinderExtractsNewStrings),
             ("VCS title via CHud pointer dereference (hudptr)", VcsHudPtrTitle),
             ("Finder auto-selects disappeared known mission name over dialogue/GXT copies", FinderAutoSelect),
@@ -280,6 +282,33 @@ public static class SelfTest
         Assert(p.Details == "Soldier", $"presence details={p.Details}");
     }
 
+    private static void VcsDefaultHudOffset()
+    {
+        // No config title source at all: profile falls back to CHud+0x41A (verified live).
+        var mem = VcsMemory(1);
+        const uint hudBase = 0x09B00000;
+        mem.WriteU32(VcsProfile.HudObjectPointerAddress, hudBase);
+        mem.WriteBytes(hudBase + VcsProfile.DefaultTitleHudOffset, Encoding.Unicode.GetBytes("Soldier\0"));
+
+        var snap = new VcsProfile().Read(mem);
+        Assert(snap.Title == "Soldier", $"default hud offset title='{snap.Title}'");
+    }
+
+    private static void LoadingFreezeFailsafe()
+    {
+        var profile = new LcsProfile();
+        var machine = new MissionStateMachine();
+        var free = new GameSnapshot(Title: "", OnMission: 0, Island: 1);
+        var p = machine.Update(profile, free, 0);
+        Assert(p.Details == "Freeroam", $"initial: {p}");
+
+        var loadingMission = new GameSnapshot(Title: "", OnMission: 1, Island: 1, Loading: true);
+        p = machine.Update(profile, loadingMission, 1_000);
+        Assert(p.Details == "Freeroam", $"frozen during loading: {p}");
+        p = machine.Update(profile, loadingMission, 12_000);
+        Assert(p.Details == "In Mission", $"failsafe after 10s of continuous loading: {p}");
+    }
+
     private static void VcsHudPtrTitle()
     {
         var mem = VcsMemory(1);
@@ -363,6 +392,14 @@ public static class SelfTest
         // UseAreaNames=false -> Area stays empty (State falls back to island/city).
         Assert(new VcsProfile(useAreaNames: false).Read(vcsMem).Area == "", "VCS areas disabled");
         Assert(new LcsProfile(useAreaNames: false).Read(lcsMem).Area == "", "LCS areas disabled");
+
+        // Wrong-version build: island reads 0 -> position/area suppressed (no random district).
+        var badMem = LcsMemory("", 0, 0);
+        badMem.WriteU32(LcsProfile.PedPointerCandidates[0], 0x09C00000);
+        WritePos(badMem, 0x09C00000, 900f, -700f, 15f);
+        var badSnap = new LcsProfile().Read(badMem);
+        Assert(badSnap.Area == "" && float.IsNaN(badSnap.PosX),
+            $"island-invalid suppresses position: area='{badSnap.Area}' posX={badSnap.PosX}");
     }
 
     private static void StatRotationFreeroamOnly()

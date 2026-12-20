@@ -157,7 +157,7 @@ public sealed class LcsProfile : IGameProfile
     public const uint CurrentVehicleAddress = 0x08B5E114;   // pointer, 0 on foot
     // Player-ped pointer variables (from LCS cheat-table "pointers in real format"):
     // candidates tried in order, first sane position wins.
-    public static readonly uint[] PedPointerCandidates = { 0x08B89A10, 0x08B83914 };
+    public static readonly uint[] PedPointerCandidates = { 0x08B89A10, 0x08B83914, 0x08B83A14 };
     // Health/armor pointer variables from cheat tables: v1-2 MaxHP derefs
     // 0x08B83914, v3 derefs 0x08B83A14; fields ped+0x4B8 (hp), ped+0x4BC (armor) floats.
     public static readonly uint[] HealthPedPointerCandidates = { 0x08B83914, 0x08B83A14, 0x08B89A10 };
@@ -240,8 +240,11 @@ public sealed class LcsProfile : IGameProfile
     {
         var titleBytes = mem.ReadBytes(_titleStringAddress, 64);
 
+        int island = mem.ReadI32(IslandAddress) ?? -1;
+        bool islandValid = island is >= 1 and <= 3;
+
         int onMission = mem.ReadI32(_onMissionAddress) ?? -1;
-        if (onMission is not (0 or 1) && _onMissionAddress == DefaultOnMissionAddress)
+        if ((onMission is not (0 or 1) || !islandValid) && _onMissionAddress == DefaultOnMissionAddress)
         {
             // Absolute SCM-heap address missed $ONMISSION on this build (version/plugins):
             // resolve ScriptSpace indirectly, like CheatDevice Remastered does.
@@ -266,20 +269,26 @@ public sealed class LcsProfile : IGameProfile
             }
         }
 
+        // Position is only trusted when the static island address reads sane (same
+        // .bss map). On a mismatched build both are wrong together — suppressing
+        // position prevents a random district being shown from garbage floats.
         (float X, float Y)? pos = null;
-        foreach (var ptrAddr in PedPointerCandidates)
+        if (islandValid)
         {
-            if (mem.ReadU32(ptrAddr) is { } ped && (pos = mem.ReadEntityPosition(ped)) is not null) break;
+            foreach (var ptrAddr in PedPointerCandidates)
+            {
+                if (mem.ReadU32(ptrAddr) is { } ped && (pos = mem.ReadEntityPosition(ped)) is not null) break;
+            }
+            if (pos is null && mem.ReadU32(CurrentVehicleAddress) is { } vehicle)
+                pos = mem.ReadEntityPosition(vehicle);
         }
-        if (pos is null && mem.ReadU32(CurrentVehicleAddress) is { } vehicle)
-            pos = mem.ReadEntityPosition(vehicle);
 
         var stats = ReadStats(mem);
         var vitals = ReadVitals(mem);
         return new GameSnapshot(
             Title: titleBytes is null ? "" : MemoryReaderExtensions.DecodeStringBest(titleBytes),
             OnMission: onMission,
-            Island: mem.ReadI32(IslandAddress) ?? -1,
+            Island: island,
             Loading: (mem.ReadU32(LoadingFlagAddress) ?? 0) != 0,
             MissionsPassed: mem.ReadI32(MissionsPassedAddress) ?? -1,
             PlayerControlLock: mem.ReadI32(PlayerControlLockAddress) ?? -1,
@@ -354,6 +363,10 @@ public sealed class VcsProfile : IGameProfile
     public const uint LatestMissionKeyAddress = 0x08BB3D20;   // 8-byte GXT key, last story mission passed
     public const uint MissionsPassedAddress = 0x08BB3D28;
     public const uint HudObjectPointerAddress = 0x08BB3438;   // gp+0x16d8, CHud
+    // Verified live on US v1.03: mission-title buffer inside CHud at this offset.
+    // Used as fallback when no title source is configured (struct offsets are
+    // build-fixed, unlike heap addresses).
+    public const uint DefaultTitleHudOffset = 0x41A;
     public const uint PlayerBasePointerAddress = 0x08BC8170;  // VCSPC: player ped ptr; position at ped+0x30
     // Health/armor ped-pointer candidates: VCSPC PlayerBase var + cheat-table pplayer vars (US/EU).
     // Fields: hp ped+0x4E4, armor ped+0x4E8 (floats).
@@ -397,6 +410,11 @@ public sealed class VcsProfile : IGameProfile
                      MemoryReaderExtensions.IsPlausiblePspPointer(textPtr))
             {
                 raw = mem.ReadBytes(unchecked(textPtr + _titleHudPtrTextOffset), 256);
+            }
+            else
+            {
+                // No configured source: built-in default for US v1.03.
+                raw = mem.ReadBytes(unchecked(hud + DefaultTitleHudOffset), 256);
             }
         }
         if (raw is null) return ("", "");
@@ -490,6 +508,7 @@ public sealed class MissionStateMachine
     private string? _bestTitle;
     private int _missionsPassedSeen = -1;
     private PresenceText? _last;
+    private long _loadingSinceTick = -1;
 
     private readonly int _statRotationSeconds;
     private readonly bool _rotateDuringMissions;
@@ -531,6 +550,7 @@ public sealed class MissionStateMachine
         _bestTitle = null;
         _missionsPassedSeen = -1;
         _last = null;
+        _loadingSinceTick = -1;
         _lastDrawnLabels.Clear();
         _currentPair = null;
         _wasFreeroamBase = false;
@@ -562,7 +582,17 @@ public sealed class MissionStateMachine
     public PresenceText Update(IGameProfile profile, GameSnapshot s, long nowMs)
     {
         // Freeze during loading screens so a save-load doesn't flicker the presence.
-        if (s.Loading && _last is not null) return _last;
+        // Failsafe: a wrong-version build can read loading=true forever — after 10 s
+        // of continuous "loading" we stop trusting the flag and process normally.
+        if (s.Loading && _last is not null)
+        {
+            if (_loadingSinceTick < 0) _loadingSinceTick = nowMs;
+            if (nowMs - _loadingSinceTick <= 10_000) return _last;
+        }
+        else
+        {
+            _loadingSinceTick = -1;
+        }
 
         // Pause/save menu open: freeze too. VCS pulses $ONMISSION=1 while the save
         // menu is up, which otherwise flashes "In Mission" for a few seconds.

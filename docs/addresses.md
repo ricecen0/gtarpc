@@ -15,6 +15,15 @@ Source: NABN00B `LiveSplit.PPSSPP.GTA-LCS.asl` (verified on ULUS10041_1.05_ARTiS
 Variants not yet profiled: ULUS10041 **v3.00** (Greatest Hits), ULES00151/ULES00182 (EU).
 Validate the v1.05 offsets on those builds in Cheat Engine before trusting them.
 
+**Non‑1.05 LCS builds:** run `--find-lcs-titles` once (guided, same pattern as the VCS
+title finder) to locate this build's title buffer; it saves `LcsTitleStringAddress`.
+Symptoms of mismatched static addresses are visible in snapshot logs (`island=0`,
+garbage `passed=`, `loading=True` permanently). The machine ignores a perpetual
+loading flag after 10 s, and position/area is suppressed while `island` reads invalid,
+so a wrong‑version build degrades to Freeroam/title‑only instead of freezing with a
+random district. The ScriptSpace finder engages automatically when the island reads
+invalid. Other v3.00/EU statics (island/passed/lock/money) may still need hunting.
+
 **Symptom on mismatched builds:** `island` reads correctly (static `.bss`) but
 `onMission` reads a garbage pointer-like value (e.g. `2083456512` / `0x7C2F0600`)
 and the title buffer only flickers briefly (`"S"`). The on-mission address above is an
