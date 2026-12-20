@@ -26,9 +26,12 @@
 
 ##
 > [!IMPORTANT]
->  Prerequisites: .NET SDK 10, Windows 10/11
->  1. Clone repo using `git clone https://github.com/ricecen0/gtarpc.git`
->  2. `cd gtarpc`
->  3. `dotnet publish GtaRpc\GtaRpc.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist`
->  4. Output files `appsettings.json` and `GtaRpc.exe` will be available in dist
->     
+> **Build prerequisites:** Windows 10/11 (64-bit), .NET SDK 10, internet access on first build (NuGet runtime packs)
+> 
+> 1. Clone the repo: `git clone https://github.com/ricecen0/gtarpc.git`
+> 2. `cd gtarpc`
+> 3. `dotnet publish GtaRpc\GtaRpc.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -o dist`
+> 4. Output in `dist\`: `GtaRpc.exe`, `appsettings.json`, `app_icon.png`
+>  While building you get the three files with each set of uses:
+> `appsettings.json` - Modifying values such as title buffers for mission names and location names (you can modify this easily by using the commands --find-vcs-title and --find-lcs-title
+> `app_icon.png` - The app icon ;/ 
