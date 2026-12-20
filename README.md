@@ -1,5 +1,5 @@
 <h1><p align="center">
-  <img src="https://lh3.googleusercontent.com/d/1Vb9Olw6jB6T1j4xrpBqmIs9o8VxFz4FI" alt="appicon" width="20%"/>
+  <img src="app_icon.png" alt="appicon" width="20%"/>
 </p></h1>
 
 <h1>
@@ -35,7 +35,7 @@
 >    
 >  **While building you get the three files with each set of uses:**
 > 
-> `appsettings.json` - Modifying values such as title buffers for mission names and location names (you can modify this easily by using the commands --find-vcs-title and --find-lcs-title
+> `appsettings.json` - Modifying values such as title buffers for mission names and location names (you can modify this easily by using the commands --find-vcs-title  and --find-lcs-titles
 > 
 > `app_icon.png` - The app icon ;/
 >
