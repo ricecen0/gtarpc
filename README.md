@@ -10,16 +10,16 @@
 ## 
 > [!TIP]
 > 1. To check your game version first mount your ISO.
-> ![Mount ISO](https://lh3.googleusercontent.com/d/173cIIZpLJ8GIfydRVI4mCcdQEb4qhZFP)
+> ![Mount ISO](docs/MountISO.PNG)
 > 2. Go to `PSP-GAME` folder and open PARAM.SFO in any text editor (notepad and such ;/)
 > 3. Check for the game version (usually the first number of the two numbers) to match either 1.05 (for LCS) or 1.03 (for VCS)
-> ![PARAMSFO](https://lh3.googleusercontent.com/d/1rn0pfQw_a6eiqrGEOQKHAJn2ZVNQ6kfm)
+> ![PARAMSFO](docs/PARAMSFO.PNG)
 >
 > **If you have the correct version just run the `GtaRpc.exe` file directly and it will work as intended**
 
 ##
 > [!WARNING]
 > This is what happens when GTA:LCS 3.00 version is loaded and used with the RPC
-> ![Buggy3.0](https://lh3.googleusercontent.com/d/16vFxvgTNo-Z_XRwRr9cT8iVt_cz6iVwK)
+> ![Buggy3.0](docs/Buggy3.0.PNG)
 >
 > **The tool just pushes garbage data which leads to the RPC not working as intended**
