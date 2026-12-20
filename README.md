@@ -33,7 +33,7 @@
 > 3. `dotnet publish GtaRpc\GtaRpc.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=none -o dist`
 > 4. Output in `dist\`: `GtaRpc.exe`, `appsettings.json`, `app_icon.png`
 >    
->  While building you get the three files with each set of uses:
+>  **While building you get the three files with each set of uses:**
 > 
 > `appsettings.json` - Modifying values such as title buffers for mission names and location names (you can modify this easily by using the commands --find-vcs-title and --find-lcs-title
 > 
