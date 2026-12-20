@@ -2,12 +2,17 @@
   <img src="https://lh3.googleusercontent.com/d/1Vb9Olw6jB6T1j4xrpBqmIs9o8VxFz4FI" alt="appicon" width="20%"/>
 </p></h1>
 
-<h1><p align="center">
-  Discord RPC for GTA:LCS and GTA:VCS on PPSSPP.
-</p></h1>
+<h1>
+  <p align="center">Discord RPC for GTA:LCS and GTA:VCS on PPSSPP.</p>
+  <p align="center">Supported versions: GTA:LCS - 1.05 and GTA:VCS - 1.03</p>
+</h1>
 
-> [!NOTE]
-> I've only tested game versions 1.05 and 1.03 for LCS and VCS respectively
-
+## 
 > [!TIP]
-> To check your game version first mount your ISO.
+> 1. To check your game version first mount your ISO.
+> ![Mount ISO](https://lh3.googleusercontent.com/d/173cIIZpLJ8GIfydRVI4mCcdQEb4qhZFP)
+> 2. Go to `PSP-GAME` folder and open PARAM.SFO in any text editor (notepad and such ;/)
+> 3. Check for the game version (usually the first number of the two numbers) to match either 1.05 (for LCS) or 1.03 (for VCS)
+> ![PARAMSFO](https://lh3.googleusercontent.com/d/1rn0pfQw_a6eiqrGEOQKHAJn2ZVNQ6kfm)
+>
+> **If you have the correct version just run the `RPC.exe` file directly and it will work as intended**
