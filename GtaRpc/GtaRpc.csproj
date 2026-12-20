@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>GtaRpc</RootNamespace>
+    <AssemblyName>GtaRpc</AssemblyName>
+    <ApplicationIcon>app_icon.ico</ApplicationIcon>
+    <Description>GTA Liberty City Stories / Vice City Stories Discord Rich Presence for PPSSPP (Windows).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\app_icon.png" Link="app_icon.png" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\app_icon.png')" />
+  </ItemGroup>
+
+</Project>

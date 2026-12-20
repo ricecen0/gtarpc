@@ -1,0 +1,8 @@
+# Build output
+[Gg]taRpc/bin/
+[Gg]taRpc/obj/
+dist/
+
+# User-specific
+*.user
+.vs/
