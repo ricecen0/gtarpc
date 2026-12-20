@@ -15,4 +15,4 @@
 > 3. Check for the game version (usually the first number of the two numbers) to match either 1.05 (for LCS) or 1.03 (for VCS)
 > ![PARAMSFO](https://lh3.googleusercontent.com/d/1rn0pfQw_a6eiqrGEOQKHAJn2ZVNQ6kfm)
 >
-> **If you have the correct version just run the `RPC.exe` file directly and it will work as intended**
+> **If you have the correct version just run the `GtaRpc.exe` file directly and it will work as intended**
